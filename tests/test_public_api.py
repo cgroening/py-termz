@@ -41,7 +41,7 @@ class TestTheStarExportCarriesOnlyTheApi:
     def test_the_documented_entry_points_are_reachable(self) -> None:
         for name in (
             "Database", "Condition", "SQLComparisonOperator",
-            "ThemeLoader", "CustomBindings", "QuestionScreen",
+            "ThemeLoader", "Keymap", "QuestionScreen",
             "AppStateStorage", "MultiLineFooter",
             "BindingGroup", "HelpScreen", "active_actions",
             "AppHeader", "StatusBar", "HeaderTab",

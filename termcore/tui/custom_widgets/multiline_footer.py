@@ -12,9 +12,9 @@ Usage:
     yield MultiLineFooter()
 
     # One row per declared group
-    yield MultiLineFooter(groups=CUSTOM_BINDINGS.get_groups())
+    yield MultiLineFooter(groups=KEYMAP.get_groups())
 
-Groups come from `CustomBindings.get_groups()`, so the order of the rows is
+Groups come from `Keymap.get_groups()`, so the order of the rows is
 the order of the YAML file. A group whose bindings are not active right now
 renders no row, which is what lets one call cover every screen.
 

@@ -15,7 +15,7 @@ The practical consequence was already documented before the first test existed: 
 Ordered by how much a test would buy:
 
 - [x] `termcore/tui/theme_loader.py` – the module with the most silent behaviour and all four known bugs: theme discovery, name prefixing, CSS resolution, persistence and cycling. Nothing here fails loudly when it goes wrong; it just renders the wrong colours.
-- [x] `termcore/tui/custom_bindings.py` – the group and prefix contract (`_global`, `<name>_tab`, `<name>_screen`) that every derived app depends on and that no consumer can verify from the outside.
+- [x] `termcore/tui/keymap.py` – the group and prefix contract (`_global`, `<name>_tab`, `<name>_screen`) that every derived app depends on and that no consumer can verify from the outside.
 - [x] `termcore/io/database.py` – it assembles SQL strings. That is pure, side-effect-light logic and therefore the cheapest meaningful coverage in the repository.
 - [x] `termcore/util/datetime.py`, `termcore/util/index.py`, `termcore/util/string.py` – pure functions with obvious edge cases (empty input, boundaries, wrapping).
 
@@ -44,7 +44,7 @@ Noticed while fixing the above, deliberately left alone to keep that change focu
 - [x] `include_standard_themes: bool` and `_load_themes(standard_themes: bool)` are flag arguments, which section 1.1.2 of the style guide forbids. Changing the first is a breaking API change and belongs with a release. Done earlier than planned: the tooling round removed both while adopting the FBT rules - `ThemeLoader.custom_only` replaced the constructor flag and `_load_themes` became `_load_standard_themes` and `_load_custom_themes`.
 - [x] `_apply_stylesheet` calls `app.stylesheet.reparse()` unguarded, so a theme shipping invalid TCSS takes the whole application down. Decide whether that should be reported and skipped instead – failing loudly may well be right, but it should be a decision rather than an accident.
 
-## Further findings in CustomBindings
+## Further findings in Keymap
 
 Noticed while writing its tests, deliberately left alone to keep that change focused.
 
@@ -72,12 +72,12 @@ Genuine gaps against ratada, ordered by usefulness. Everything here is something
 - [ ] The modal set beyond the existing `QuestionScreen`, which only covers confirmation: text input, single select, multi select, number input and a plain message modal. The underlying widgets exist in Textual; what is missing is the ready-made prompt that returns a value.
 - [ ] Calendar date picker, plus the date-range and month variants. Also required by section 1.6.
 - [ ] Fuzzy finder over arbitrary lists. `HelpScreen` now shows the shape - an `Input` driving an `OptionList`, filtered through `textual.fuzzy.Matcher` - so the remaining work is lifting that out of the help overlay into a widget that takes any list.
-- [ ] Schema-driven form modal: several fields of mixed type in one dialog, returning a filled structure. `CustomBindings` already shows that the declarative-schema approach fits this codebase.
+- [ ] Schema-driven form modal: several fields of mixed type in one dialog, returning a filled structure. `Keymap` already shows that the declarative-schema approach fits this codebase.
 - [ ] Autocomplete dropdown for text fields.
 - [ ] Colour picker and swatch picker, and a numeric slider or stepper.
 - [ ] `$EDITOR` handoff helper. `App.suspend()` is the primitive; the temp-file, spawn and read-back dance around it is not.
 - [ ] Double-press-to-confirm detector, and a quit-confirmation policy for apps with unsaved state.
-- [ ] Duplicate and conflict detection in `CustomBindings`, so that two actions claiming the same key is an error rather than a silent shadow.
+- [ ] Duplicate and conflict detection in `Keymap`, so that two actions claiming the same key is an error rather than a silent shadow.
 - [ ] Filtering and multi-select on `CustomDataTable`. Sorting is native to Textual's `DataTable`; these two are not.
 - [ ] Incremental search inside a scrolled view.
 

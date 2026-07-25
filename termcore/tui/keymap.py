@@ -1,7 +1,7 @@
 """
 Key bindings for Textual applications, declared in YAML.
 
-This module defines the class `CustomBindings` for managing custom keyboard
+This module defines the class `Keymap` for managing custom keyboard
 bindings in a Textual application. It loads key binding definitions from
 a YAML file and exposes them as Textual `Binding` objects.
 
@@ -134,7 +134,7 @@ from textual.binding import Binding, BindingType
 from termcore.tui.binding_groups import BindingGroup
 
 __all__ = [
-    "CustomBindings",
+    "Keymap",
 ]
 
 _logger = logging.getLogger(__name__)
@@ -145,7 +145,7 @@ _KEY_FIELD = "key"
 _TITLE_FIELD = "title"
 
 
-class CustomBindings:
+class Keymap:
     """
     Manages the key bindings loaded from a YAML file.
 

@@ -17,7 +17,7 @@ from collections.abc import Sequence
 import pytest
 from textual.binding import Binding
 
-from termcore.tui.custom_bindings import CustomBindings
+from termcore.tui.keymap import Keymap
 from tests.tui.conftest import WriteBindings, WriteScopes
 
 BINDINGS = """
@@ -49,7 +49,7 @@ class TestBindingsAreLoadedPerInstance:
     """
     The registry used to live in class attributes shared by every instance.
 
-    A second CustomBindings in one process inherited the first one's groups
+    A second Keymap in one process inherited the first one's groups
     and appended its own on top, so every binding appeared twice and every
     action mapped to its scope twice.
     """
@@ -59,8 +59,8 @@ class TestBindingsAreLoadedPerInstance:
     ) -> None:
         path = write_bindings(BINDINGS)
 
-        first = CustomBindings(path)
-        second = CustomBindings(path)
+        first = Keymap(path)
+        second = Keymap(path)
 
         assert actions(second.get_bindings()) == actions(first.get_bindings())
 
@@ -69,8 +69,8 @@ class TestBindingsAreLoadedPerInstance:
     ) -> None:
         path = write_bindings(BINDINGS)
 
-        CustomBindings(path)
-        second = CustomBindings(path)
+        Keymap(path)
+        second = Keymap(path)
 
         assert actions(second.get_bindings()) == [
             "tasks_tab_add", "done_tab_reopen", "quit"
@@ -81,16 +81,16 @@ class TestBindingsAreLoadedPerInstance:
     ) -> None:
         path = write_bindings(BINDINGS)
 
-        first = CustomBindings(path)
-        second = CustomBindings(path)
+        first = Keymap(path)
+        second = Keymap(path)
 
         assert second.get_groups() == first.get_groups()
 
     def test_two_instances_over_different_files_stay_separate(
         self, write_bindings: WriteBindings
     ) -> None:
-        first = CustomBindings(write_bindings(BINDINGS))
-        second = CustomBindings(write_bindings("""
+        first = Keymap(write_bindings(BINDINGS))
+        second = Keymap(write_bindings("""
             _global:
               - key: x
                 action: exit
@@ -105,21 +105,21 @@ class TestActionPrefixing:
     def test_a_global_action_is_used_verbatim(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert "quit" in actions(bindings.get_bindings())
 
     def test_a_tab_action_is_prefixed_with_its_scope(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert "tasks_tab_add" in actions(bindings.get_bindings())
 
     def test_a_screen_action_is_used_verbatim(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert "cancel" in actions(bindings.get_screen_bindings("add"))
 
@@ -128,7 +128,7 @@ class TestActionPrefixing:
     ) -> None:
         # Only the _global prefix and the _screen suffix are special; every
         # other scope name becomes the action prefix, "_tab" or not.
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             whatever:
               - key: a
                 action: go
@@ -142,7 +142,7 @@ class TestBindingFields:
     def test_optional_fields_have_defaults(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: q
                 action: quit
@@ -161,7 +161,7 @@ class TestBindingFields:
     def test_declared_fields_are_carried_through(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: q
                 action: quit
@@ -185,7 +185,7 @@ class TestBindingFields:
     def test_a_function_key_gets_a_display_name(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: f1
                 action: help
@@ -200,7 +200,7 @@ class TestBindingFields:
     def test_a_binding_without_a_key_is_dropped(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - action: quit
                 description: Quit
@@ -211,7 +211,7 @@ class TestBindingFields:
     def test_a_binding_without_an_action_is_dropped(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: q
                 description: Quit
@@ -222,7 +222,7 @@ class TestBindingFields:
     def test_a_binding_without_a_description_is_dropped(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: q
                 action: quit
@@ -235,7 +235,7 @@ class TestGetBindings:
     def test_without_arguments_every_tab_and_the_globals_are_returned(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert actions(bindings.get_bindings()) == [
             "tasks_tab_add", "done_tab_reopen", "quit"
@@ -244,7 +244,7 @@ class TestGetBindings:
     def test_a_tab_name_selects_only_that_tab(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert actions(bindings.get_bindings(tab_name="tasks_tab")) == [
             "tasks_tab_add", "quit"
@@ -255,7 +255,7 @@ class TestGetBindings:
     ) -> None:
         # A screen name implies the screen context, so the globals arrive
         # prefixed: a screen name implies the screen context.
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert actions(bindings.get_screen_bindings("add")) == [
             "cancel", "app.quit"
@@ -263,7 +263,7 @@ class TestGetBindings:
 
     def test_globals_come_last(self, write_bindings: WriteBindings) -> None:
         # The footer renders in this order, so it is part of the contract.
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert actions(bindings.get_bindings())[-1] == "quit"
 
@@ -272,21 +272,21 @@ class TestGetBindings:
     ) -> None:
         # Without the app. prefix a Screen would look for action_quit on
         # itself, find nothing, and the key would quietly do nothing.
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert "app.quit" in actions(bindings.get_screen_bindings())
 
     def test_app_bindings_leave_globals_unprefixed(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert "quit" in actions(bindings.get_bindings())
 
     def test_repeated_calls_do_not_stack_the_app_prefix(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         bindings.get_screen_bindings()
         second = bindings.get_screen_bindings()
@@ -325,7 +325,7 @@ _global:
 """
 
 
-def group_names(bindings: CustomBindings) -> list[str]:
+def group_names(bindings: Keymap) -> list[str]:
     """Returns the name of every group, in the order they are returned."""
     return [group.name for group in bindings.get_groups()]
 
@@ -342,14 +342,14 @@ class TestGetGroups:
     def test_groups_come_out_in_file_order(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(GROUPED))
+        bindings = Keymap(write_bindings(GROUPED))
 
         assert group_names(bindings) == ["Tasks", "", "Appearance", "App"]
 
     def test_bindings_keep_their_order_within_a_group(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(GROUPED))
+        bindings = Keymap(write_bindings(GROUPED))
 
         assert actions(bindings.get_groups()[0].bindings) == [
             "tasks_tab_add", "tasks_tab_done"
@@ -360,7 +360,7 @@ class TestGetGroups:
     ) -> None:
         # They sit between two named groups, so they may neither be swallowed
         # by a neighbour nor split into a row each.
-        bindings = CustomBindings(write_bindings(GROUPED))
+        bindings = Keymap(write_bindings(GROUPED))
         unnamed = bindings.get_groups()[1]
 
         assert unnamed.name == ""
@@ -370,7 +370,7 @@ class TestGetGroups:
     def test_a_group_carries_the_scope_it_came_from(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(GROUPED))
+        bindings = Keymap(write_bindings(GROUPED))
 
         assert [group.scope for group in bindings.get_groups()] == [
             "tasks_tab", "tasks_tab", "tasks_tab", "_global"
@@ -380,7 +380,7 @@ class TestGetGroups:
         self, write_bindings: WriteBindings
     ) -> None:
         # Merging them would produce one row fed from two places in the file.
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             tasks_tab:
               - group: Appearance
                 bindings:
@@ -405,7 +405,7 @@ class TestGetGroups:
     ) -> None:
         # get_bindings still registers globals last, but that is Textual's
         # registration order and must not leak into the footer's layout.
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert group_names(bindings) == ["", "", "", ""]
         assert bindings.get_groups()[0].scope == "_global"
@@ -413,7 +413,7 @@ class TestGetGroups:
     def test_a_file_without_groups_yields_unnamed_ones(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert all(group.name == "" for group in bindings.get_groups())
 
@@ -422,7 +422,7 @@ class TestGetGroups:
     ) -> None:
         # A binding that no group claims is invisible in the footer while
         # its key still works, which is the hardest shape to notice.
-        bindings = CustomBindings(write_bindings(GROUPED))
+        bindings = Keymap(write_bindings(GROUPED))
         grouped = [
             action
             for group in bindings.get_groups()
@@ -437,14 +437,14 @@ class TestHandleCheckAction:
         self, write_bindings: WriteBindings
     ) -> None:
         # Textual's own actions must not be filtered out by this.
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert bindings.handle_check_action("toggle_dark", (), "tasks_tab")
 
     def test_a_global_action_passes_in_any_scope(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert bindings.handle_check_action("quit", (), "tasks_tab")
         assert bindings.handle_check_action("quit", (), "done_tab")
@@ -452,14 +452,14 @@ class TestHandleCheckAction:
     def test_a_tab_action_passes_in_its_own_tab(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert bindings.handle_check_action("tasks_tab_add", (), "tasks_tab")
 
     def test_a_tab_action_is_hidden_elsewhere(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert not bindings.handle_check_action(
             "tasks_tab_add", (), "done_tab"
@@ -471,7 +471,7 @@ class TestHandleCheckAction:
         # It passes only because it looks like an unknown action. This is
         # why the caller has to strip the prefix before asking - see
         # termplate's MainScreen.check_action.
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert bindings.handle_check_action("app.quit", (), "tasks_tab")
 
@@ -488,7 +488,7 @@ class TestSilentPathsAreReported:
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
         with caplog.at_level(logging.WARNING):
-            CustomBindings(write_bindings("""
+            Keymap(write_bindings("""
                 _global:
                   - key: q
                     action: quit
@@ -504,7 +504,7 @@ class TestSilentPathsAreReported:
         # a screen claiming the same name. The footer matches its rows by
         # action, so the second declaration never renders a key of its own.
         with caplog.at_level(logging.WARNING):
-            bindings = CustomBindings(write_bindings("""
+            bindings = Keymap(write_bindings("""
                 _global:
                   - key: escape
                     action: cancel
@@ -522,7 +522,7 @@ class TestSilentPathsAreReported:
     def test_an_unknown_tab_name_is_reported(
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         with caplog.at_level(logging.WARNING):
             result = bindings.get_bindings(tab_name="no_such_tab")
@@ -533,7 +533,7 @@ class TestSilentPathsAreReported:
     def test_an_unknown_screen_name_is_reported(
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         with caplog.at_level(logging.WARNING):
             bindings.get_screen_bindings("no_such_screen")
@@ -543,7 +543,7 @@ class TestSilentPathsAreReported:
     def test_a_known_name_is_silent(
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         with caplog.at_level(logging.WARNING):
             bindings.get_bindings(tab_name="tasks_tab")
@@ -559,7 +559,7 @@ class TestBooleanFieldsAreReadStrictly:
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
         with caplog.at_level(logging.WARNING):
-            bindings = CustomBindings(write_bindings("""
+            bindings = Keymap(write_bindings("""
                 _global:
                   - key: q
                     action: quit
@@ -577,7 +577,7 @@ class TestBooleanFieldsAreReadStrictly:
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
         with caplog.at_level(logging.WARNING):
-            bindings = CustomBindings(write_bindings("""
+            bindings = Keymap(write_bindings("""
                 _global:
                   - key: q
                     action: quit
@@ -595,7 +595,7 @@ class TestBooleanFieldsAreReadStrictly:
         self, write_bindings: WriteBindings, caplog: pytest.LogCaptureFixture
     ) -> None:
         with caplog.at_level(logging.WARNING):
-            bindings = CustomBindings(write_bindings("""
+            bindings = Keymap(write_bindings("""
                 _global:
                   - key: q
                     action: quit
@@ -616,7 +616,7 @@ class TestKeyDisplayPrecedence:
     ) -> None:
         # The field exists to override how the key is rendered, so overriding
         # it in turn was backwards.
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: f1
                 action: help
@@ -632,7 +632,7 @@ class TestKeyDisplayPrecedence:
     def test_a_function_key_without_one_is_still_formatted(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: f1
                 action: help
@@ -647,7 +647,7 @@ class TestKeyDisplayPrecedence:
     def test_an_ordinary_key_is_left_to_textual(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings("""
+        bindings = Keymap(write_bindings("""
             _global:
               - key: ctrl+s
                 action: save
@@ -680,7 +680,7 @@ class TestScopeTitles:
     def test_a_declared_title_is_returned(
         self, write_bindings: WriteBindings, write_scopes: WriteScopes
     ) -> None:
-        bindings = CustomBindings(
+        bindings = Keymap(
             write_bindings(BINDINGS), write_scopes(self.TITLES)
         )
 
@@ -690,7 +690,7 @@ class TestScopeTitles:
         self, write_bindings: WriteBindings, write_scopes: WriteScopes
     ) -> None:
         # The raw name is meant to look unfinished rather than be invented.
-        bindings = CustomBindings(
+        bindings = Keymap(
             write_bindings(BINDINGS), write_scopes(self.TITLES)
         )
 
@@ -699,7 +699,7 @@ class TestScopeTitles:
     def test_without_a_scopes_file_every_title_is_the_raw_name(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert bindings.scope_title("tasks_tab") == "tasks_tab"
 
@@ -707,7 +707,7 @@ class TestScopeTitles:
         self, write_bindings: WriteBindings, write_scopes: WriteScopes
     ) -> None:
         # The overlay reads it off the group, so the two must agree.
-        bindings = CustomBindings(
+        bindings = Keymap(
             write_bindings(BINDINGS), write_scopes(self.TITLES)
         )
         titles = {g.scope: g.scope_title for g in bindings.get_groups()}
@@ -722,7 +722,7 @@ class TestScopeTitles:
         # Left behind by a renamed scope, and invisible otherwise: nothing
         # ever asks for that scope, so the stale line just sits there.
         with caplog.at_level(logging.WARNING):
-            CustomBindings(
+            Keymap(
                 write_bindings(BINDINGS),
                 write_scopes("""
                     tasks_tab:
@@ -740,7 +740,7 @@ class TestScopeTitles:
     ) -> None:
         # The Norway problem again: an unquoted "No" arrives as a bool.
         with caplog.at_level(logging.WARNING):
-            bindings = CustomBindings(
+            bindings = Keymap(
                 write_bindings(BINDINGS),
                 write_scopes("tasks_tab:\n  title: no"),
             )
@@ -751,7 +751,7 @@ class TestScopeTitles:
     def test_an_empty_scopes_file_is_not_an_error(
         self, write_bindings: WriteBindings, write_scopes: WriteScopes
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS), write_scopes(""))
+        bindings = Keymap(write_bindings(BINDINGS), write_scopes(""))
 
         assert bindings.scope_title("tasks_tab") == "tasks_tab"
 
@@ -779,8 +779,8 @@ class TestTabBindings:
 
     def _bindings(
         self, write_bindings: WriteBindings, write_scopes: WriteScopes
-    ) -> CustomBindings:
-        return CustomBindings(
+    ) -> Keymap:
+        return Keymap(
             write_bindings(BINDINGS), write_scopes(self.SCOPES)
         )
 
@@ -809,7 +809,7 @@ class TestTabBindings:
         self, write_bindings: WriteBindings, write_scopes: WriteScopes
     ) -> None:
         # Same rule as the footer: the file decides, nothing re-sorts.
-        bindings = CustomBindings(
+        bindings = Keymap(
             write_bindings(BINDINGS),
             write_scopes("""
                 done_tab:
@@ -864,7 +864,7 @@ class TestTabBindings:
     def test_without_a_scopes_file_there_are_no_tabs(
         self, write_bindings: WriteBindings
     ) -> None:
-        bindings = CustomBindings(write_bindings(BINDINGS))
+        bindings = Keymap(write_bindings(BINDINGS))
 
         assert bindings.get_tab_bindings() == []
 
@@ -873,7 +873,7 @@ class TestTabBindings:
         caplog: pytest.LogCaptureFixture
     ) -> None:
         with caplog.at_level(logging.WARNING):
-            bindings = CustomBindings(
+            bindings = Keymap(
                 write_bindings(BINDINGS), write_scopes('tasks_tab: "Tasks"')
             )
 

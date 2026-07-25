@@ -175,7 +175,7 @@ yield AppHeader(
 
 The continuation rows leave the brand cell blank but exactly as wide, so the tabs form a column. The active tab is bold at normal brightness and the others are dimmed; the separator is drawn only between tabs on the same row, never at either end of one. Set `active` to move the highlight and `set_tabs` to replace the bar.
 
-`TabbedContent` keeps its panes - hide only its own bar with `TabbedContent > ContentTabs { display: none; }` and drive `TabbedContent.active` from the key bindings `CustomBindings.get_tab_bindings` builds.
+`TabbedContent` keeps its panes - hide only its own bar with `TabbedContent > ContentTabs { display: none; }` and drive `TabbedContent.active` from the key bindings `Keymap.get_tab_bindings` builds.
 
 ### StatusBar
 
@@ -210,10 +210,10 @@ A drop-in replacement for Textual's built-in `Footer` that supports multiple row
 - **with `groups`** – each declared group becomes one row, its label printed in a column on the left and its keys separated by ` · `. A group too wide for the terminal wraps onto continuation rows whose label cell stays blank, so the keys line up under the keys rather than under the label.
 
 ```python
-from termcore.tui.custom_bindings import CustomBindings
+from termcore.tui.keymap import Keymap
 from termcore.tui.custom_widgets.multiline_footer import MultiLineFooter
 
-bindings = CustomBindings("bindings.yaml")
+bindings = Keymap("bindings.yaml")
 
 # Wrap on width
 yield MultiLineFooter()
@@ -259,7 +259,7 @@ GLOBAL
 
 It opens listing every declared shortcut. `ctrl+t` narrows the list to the bindings that would actually fire where the overlay was opened, which is what the snapshot above feeds; `escape` and `?` close it. Matching is Textual's own `Matcher`, the fuzzy search behind its command palette, so `ntm` finds "next theme".
 
-### CustomBindings
+### Keymap
 
 Loads keyboard bindings from a YAML file and exposes them as Textual `Binding` objects. Supports global bindings, tab-specific bindings, and screen-specific bindings.
 
@@ -317,10 +317,10 @@ A scope with no entry there is shown under its raw name, which is meant to look 
 **Usage:**
 
 ```python
-from termcore.tui.custom_bindings import CustomBindings
+from termcore.tui.keymap import Keymap
 
-bindings = CustomBindings("bindings.yaml")   # file order, always
-bindings = CustomBindings("bindings.yaml", "scopes.yaml")  # with titles
+bindings = Keymap("bindings.yaml")   # file order, always
+bindings = Keymap("bindings.yaml", "scopes.yaml")  # with titles
 
 # In your App or Screen:
 # On the App: globals dispatch as declared

@@ -81,7 +81,7 @@ How to run it:
 
 Lighter, because these were read and tested recently. Look for what the tests do not cover rather than for the obvious.
 
-- [ ] `tui/theme_loader.py`, `tui/custom_bindings.py`, `io/database.py`.
+- [ ] `tui/theme_loader.py`, `tui/keymap.py`, `io/database.py`.
 - [ ] `util/string.py`, `util/datetime.py`, `util/index.py`.
 - [ ] For each: read the uncovered lines the coverage report names and decide whether they are unreachable, untested or dead.
 
