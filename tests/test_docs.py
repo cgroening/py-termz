@@ -154,7 +154,7 @@ class TestRelativeLinksResolve:
 
 
 class TestMarkdownConventions:
-    """Style guide 1.5: no inline code in headings, no horizontal rules."""
+    """Checks headings for inline code and the text for horizontal rules."""
 
     def test_project_has_markdown_files(self) -> None:
         assert markdown_files()

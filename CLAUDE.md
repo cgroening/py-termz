@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Project-specific instructions for termcore. The global style guide referenced in `~/.claude/CLAUDE.md` remains authoritative; this file only records what is specific to this repository.
+Project-specific instructions for termcore. This file records what is specific to this repository.
 
 ## What this project is
 
-termcore is a library, not an application. It is the foundation under termplate, which section 3.2.9 of the style guide names as the template every Textual-based TUI is checked against.
+termcore is a library, not an application. It is the foundation under termplate, the template every Textual-based TUI is checked against.
 
 That ordering has a consequence worth stating plainly: a defect here reaches every application built on the toolkit, and it reaches them silently, because applications trust a library rather than testing it. Four of the theme bugs that held up termplate lived in this repository and none of them failed loudly – they just rendered the wrong colours. Prefer failing loudly over carrying on, and prefer a test over a comment.
 

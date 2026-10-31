@@ -1,6 +1,6 @@
 # TODO
 
-Deferred work for termcore, collected from two sources: the bugs that surfaced while hardening `termplate` against the style guide, and a feature comparison with `ratada`, the Rust toolkit that plays the same role for `clibase`.
+Deferred work for termcore, collected from two sources: the bugs that surfaced while hardening `termplate`, and a feature comparison with `ratada`, the Rust toolkit that plays the same role for `clibase`.
 
 termcore is the foundation under termplate. That ordering matters for how this list is sorted: a defect here reaches every application built on the toolkit, and it reaches them silently, because the applications trust the library rather than testing it.
 
@@ -21,7 +21,7 @@ Ordered by how much a test would buy:
 
 ## Tooling
 
-- [x] There is no `[tool.ruff]` section in `pyproject.toml`, so ruff runs on its defaults: no line length, no rule selection. Adopt the baseline from section 3.2.1 of the style guide, the one termplate already runs green. Done: the rule set reported 531 violations on adoption and `ruff check .` is green now. The formatter is deliberately left unconfigured - it would have rewritten 41 of 55 files for no behavioural gain, and `E501` enforces the column limit.
+- [x] There is no `[tool.ruff]` section in `pyproject.toml`, so ruff runs on its defaults: no line length, no rule selection. Adopt the baseline termplate already runs green. Done: the rule set reported 531 violations on adoption and `ruff check .` is green now. The formatter is deliberately left unconfigured - it would have rewritten 41 of 55 files for no behavioural gain, and `E501` enforces the column limit.
 - [x] `[tool.pyright]` sets six blanket suppressions and no `typeCheckingMode` at all, so the library is not even checked in strict mode. The guide requires strict. Set it, then review each suppression individually and leave a comment on every one that stays. Done, with a correction to the premise: basedpyright's own default is `recommended`, which is stricter than `strict`, so the library was already being checked more strictly than the guide asks. Setting `strict` states the contract and is what a consumer running plain pyright needs. Two suppressions were deleted after measuring that they report nothing in either mode; the four that stayed carry a comment each.
 - [x] `py.typed` is missing. Without that marker a consumer's type checker treats the whole package as untyped and silently degrades every import to `Any` – including termplate, which otherwise runs strict basedpyright. Add the file and ship it via `package-data`. Done; no `package-data` entry was needed, since hatchling ships everything inside the package directory. Verified in the built wheel. The marker immediately earned itself: with termcore typed, termplate's checker found that `Singleton` reported `object` for every instance it built.
 
@@ -41,7 +41,7 @@ All four were diagnosed from termplate but had to be fixed here. All four are do
 Noticed while fixing the above, deliberately left alone to keep that change focused.
 
 - [x] `set_previous_theme_in_textual_app` silently does nothing when the stored theme is not registered – a theme removed between two runs leaves the app on Textual's default rather than on the `default_theme_name` the caller passed, and says so in neither the log nor the return value. It should fall back to the default explicitly and report it.
-- [x] `include_standard_themes: bool` and `_load_themes(standard_themes: bool)` are flag arguments, which section 1.1.2 of the style guide forbids. Changing the first is a breaking API change and belongs with a release. Done earlier than planned: the tooling round removed both while adopting the FBT rules - `ThemeLoader.custom_only` replaced the constructor flag and `_load_themes` became `_load_standard_themes` and `_load_custom_themes`.
+- [x] `include_standard_themes: bool` and `_load_themes(standard_themes: bool)` are flag arguments, which are not allowed. Changing the first is a breaking API change and belongs with a release. Done earlier than planned: the tooling round removed both while adopting the FBT rules - `ThemeLoader.custom_only` replaced the constructor flag and `_load_themes` became `_load_standard_themes` and `_load_custom_themes`.
 - [x] `_apply_stylesheet` calls `app.stylesheet.reparse()` unguarded, so a theme shipping invalid TCSS takes the whole application down. Decide whether that should be reported and skipped instead – failing loudly may well be right, but it should be a decision rather than an accident.
 
 ## Further findings in Keymap

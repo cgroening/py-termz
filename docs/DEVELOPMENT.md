@@ -59,7 +59,7 @@ tests/              mirrors the package tree; every directory has an __init__.py
 
 ## Reusing what is already here
 
-Section 1.2.7 of the style guide asks that an existing solution be found before a new one is written, and a toolkit without a map makes that hard. Before writing a helper, check this list:
+An existing solution should be found before a new one is written, and a toolkit without a map makes that hard. Before writing a helper, check this list:
 
 - **Fixed-width output.** `str_with_fixed_width` truncates or pads to an exact number of terminal cells, and `cell_width` measures. Never use `len()` for a column: a CJK glyph is two cells wide and a combining mark is none, so counting characters is what pushes a column out of alignment.
 - **List navigation.** `next_index` wraps at both ends, `clamped_index` stops at them. Section 1.6 requires wrapping selection lists, and both return 0 for an empty list rather than raising.
@@ -169,7 +169,7 @@ Four tiers, all of them already in use:
 
 ## Releasing
 
-The 0.1.1 that went out under the old name `termz` does not contain `util/version.py`, which makes termplate's dependency on it untrue for anyone but this machine. That happened because the artefact was never opened. Section 1.2.9 of the style guide asks for the built package to be checked rather than the source tree, so:
+The 0.1.1 that went out under the old name `termz` does not contain `util/version.py`, which makes termplate's dependency on it untrue for anyone but this machine. That happened because the artefact was never opened. The built package has to be checked, not only the source tree, so:
 
 1. Raise `version` in `pyproject.toml`.
 2. Close the `[Unreleased]` section in [`CHANGELOG.md`](../CHANGELOG.md) under the new version and date. Breaking changes belong at the top of it.

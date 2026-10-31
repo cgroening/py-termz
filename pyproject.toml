@@ -43,8 +43,8 @@ target-version = "py312"
 extend-exclude = [".venv", "venv"]
 
 # The formatter is deliberately not configured. Running it would rewrite 41 of
-# the 55 files here for no behavioural gain, and the style guide gives these
-# documented rules precedence over an automatic formatter anyway (1.2.1).
+# the 55 files here for no behavioural gain, and the documented rules take
+# precedence over an automatic formatter anyway.
 # The column limit is enforced by E501 below; line breaking stays hand-made.
 
 [tool.ruff.lint]
@@ -86,8 +86,8 @@ select = [
     "RUF",   # ruff-specific rules
 ]
 # The numpy convention disables D212 and D213 alike, which silently permits
-# both layouts. D213 has to be re-enabled explicitly to enforce the one the
-# style guide mandates: summary on the line after the opening quotes.
+# both layouts. D213 has to be re-enabled explicitly to enforce the one used
+# here: summary on the line after the opening quotes.
 extend-select = ["D213"]
 
 ignore = [
@@ -114,7 +114,7 @@ avoid-escape = false
 ban-relative-imports = "parents"
 
 [tool.ruff.lint.pylint]
-max-args = 3  # style guide: keep parameter count at 3 or below
+max-args = 3  # keep the parameter count at 3 or below
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]  # re-export the public package API
@@ -125,7 +125,7 @@ max-args = 3  # style guide: keep parameter count at 3 or below
 # here is the product, not a stray debug statement.
 "termcore/cli/output.py" = ["T201"]
 # Textual reads annotations at runtime, so a type-only import moved into
-# a TYPE_CHECKING block stops resolving (style guide 3.2.9). TC001 is the
+# a TYPE_CHECKING block stops resolving. TC001 is the
 # same rule for this package's own types, such as BindingGroup.
 "termcore/tui/**" = ["TC001", "TC002", "TC003"]
 "tests/**" = [
@@ -166,7 +166,7 @@ show_missing = true
 fail_under = 81
 
 [tool.pyright]
-# Section 3.2.5 of the style guide asks for strict. Worth knowing what that
+# The project asks for strict. Worth knowing what that
 # means with basedpyright, whose own default is "recommended": recommended is
 # the stricter of the two, so this line does not tighten the checking here -
 # it states the contract, and it is what a consumer running plain pyright

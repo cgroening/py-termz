@@ -1,10 +1,10 @@
 """
 The help overlay: every shortcut, grouped, with a fuzzy search over them.
 
-Section 1.8 of the style guide asks every terminal interface for a scrollable
-overlay on `?` listing the shortcuts by group. This is that overlay, built on
-the same `BindingGroup` objects the footer renders, so a shortcut cannot show
-up in one and be missing from the other.
+Every terminal interface needs a scrollable overlay on `?` listing the
+shortcuts by group. This is that overlay, built on the same `BindingGroup`
+objects the footer renders, so a shortcut cannot show up in one and be
+missing from the other.
 
 The list starts with every declared binding, because a help screen is where
 someone looks to find out what the application can do. `ctrl+t` narrows it to

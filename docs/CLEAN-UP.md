@@ -2,9 +2,9 @@
 
 ## Context
 
-A structured pass through the whole library: read every module once against the style guide, and fix what the reading turns up. Not a rewrite and not a feature pass.
+A structured pass through the whole library: read every module once against the conventions, and fix what the reading turns up. Not a rewrite and not a feature pass.
 
-The rules themselves live in the style guide; this is the reminder list, not a copy of it. Deferred work is tracked in [`TODO.md`](../TODO.md) and is not duplicated here – a finding that is real but out of scope for the pass goes there instead of being fixed in passing.
+This is the reminder list, not a copy of the rules. Deferred work is tracked in [`TODO.md`](../TODO.md) and is not duplicated here – a finding that is real but out of scope for the pass goes there instead of being fixed in passing.
 
 Nothing below is ticked. It is the scaffold for the next walkthrough, not a record of previous ones.
 

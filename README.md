@@ -155,7 +155,7 @@ yield CustomSelectionList(
 
 ### AppHeader
 
-The header section 1.8 of the style guide asks for: the application name in a column of its own, then the tabs with the key that selects each, wrapping onto further rows when they do not fit. Textual's `Header` cannot do it - it is fixed at `height: 1` (3 with `-tall`) with three hard-wired slots and a `nowrap` title - and neither can `Tabs`, which is `height: 2` with `overflow: hidden` and scrolls instead of wrapping.
+The header every terminal interface needs: the application name in a column of its own, then the tabs with the key that selects each, wrapping onto further rows when they do not fit. Textual's `Header` cannot do it - it is fixed at `height: 1` (3 with `-tall`) with three hard-wired slots and a `nowrap` title - and neither can `Tabs`, which is `height: 2` with `overflow: hidden` and scrolls instead of wrapping.
 
 ```python
 from termcore.tui.custom_widgets.app_header import AppHeader, HeaderTab
@@ -232,7 +232,7 @@ App:         ? Help · q Quit
 
 ### HelpScreen
 
-The overlay style guide section 1.8 asks every terminal interface for: every shortcut, grouped, with a fuzzy search over them. It reads the same groups the footer does, so a binding cannot appear in one and be missing from the other.
+The overlay every terminal interface needs: every shortcut, grouped, with a fuzzy search over them. It reads the same groups the footer does, so a binding cannot appear in one and be missing from the other.
 
 Where the footer lays those groups out in one dimension, the overlay uses two. Its outer heading is the scope - the tab or screen a shortcut works on, which is what someone opening a help screen is asking about - and the group is the inner one. A scope holding a single group prints no group heading, since repeating "Tasks" under "Tasks" tells nobody anything.
 
@@ -563,7 +563,7 @@ uv venv
 source .venv/bin/activate
 uv pip install -e ".[dev]"
 
-ruff check .     # linting; the rule set is the style guide's baseline
+ruff check .     # linting; rule set in pyproject.toml
 basedpyright     # strict type checking
 pytest           # tests, with coverage
 ```
