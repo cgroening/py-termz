@@ -3,15 +3,17 @@
 import importlib.util
 import json
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 from types import ModuleType
 from typing import cast
 
 from textual.app import App
-from textual.theme import Theme
+from textual.theme import BUILTIN_THEMES, Theme
 
 from termcore.io.textfile import Textfile
+from termcore.tui.theme_overrides import apply_color_overrides
 
 __all__ = [
     "DEFAULT_CUSTOM_THEME_PREFIX",
@@ -61,6 +63,7 @@ class ThemeLoader:
     _custom_theme_prefix: str
     _theme_names: list[str]
     _theme_data: dict[str, ThemeData]
+    _color_overrides: dict[str, str]
 
 
     def __init__(
@@ -127,6 +130,53 @@ class ThemeLoader:
         self._custom_theme_prefix = custom_theme_prefix
         self._theme_names = []
         self._theme_data = {}
+        self._color_overrides = {}
+
+    def set_color_overrides(self, colors: Mapping[str, str]) -> None:
+        """
+        Sets colours that override every theme this loader registers.
+
+        The overrides are a layer over whichever theme is active, Textual's
+        built-in themes included, so a theme switch keeps them. Base colours
+        replace the theme's fields, any other name the CSS variable of that
+        name (see `termcore.tui.theme_overrides`).
+
+        Parameters
+        ----------
+        colors : Mapping[str, str]
+            The overrides as `name -> colour`, usually from the app's config.
+        """
+        self._color_overrides = dict(colors)
+
+    def get_theme(self, theme_name: str) -> Theme | None:
+        """
+        Returns the theme registered under `theme_name`, overrides applied.
+
+        Textual's built-in themes are found too, so the name stored by
+        `save_theme_to_config` always resolves without starting an app - the
+        CLI uses it to take its colours from the theme the TUI shows.
+
+        Parameters
+        ----------
+        theme_name : str
+            The registered name, including its prefix.
+
+        Returns
+        -------
+        Theme | None
+            The theme, or `None` when no theme has that name.
+        """
+        data = self._theme_data.get(theme_name)
+        theme = data.textual_theme if data else BUILTIN_THEMES.get(theme_name)
+        if theme is None:
+            return None
+        return self._themed(theme)
+
+    def _themed(self, theme: Theme) -> Theme:
+        """Returns `theme` with the colour overrides applied, if any."""
+        if not self._color_overrides:
+            return theme
+        return apply_color_overrides(theme, self._color_overrides)
 
     def _load_standard_themes(self) -> None:
         """Loads and registers the themes that ship with termcore."""
@@ -320,7 +370,15 @@ class ThemeLoader:
 
         # Loop through name list instead of dict to keep alphabetic order
         for theme_name in self._theme_names:
-            app.register_theme(self._theme_data[theme_name].textual_theme)
+            app.register_theme(
+                self._themed(self._theme_data[theme_name].textual_theme)
+            )
+
+        # The overrides apply to every theme, Textual's own included; the
+        # same name replaces the built-in registration.
+        if self._color_overrides:
+            for builtin in BUILTIN_THEMES.values():
+                app.register_theme(self._themed(builtin))
 
     def _registration_order(self, theme_name: str) -> tuple[int, str]:
         """Sorts termcore themes before custom ones, then alphabetically."""

@@ -371,7 +371,7 @@ wheels = [
 
 [[package]]
 name = "termcore"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "pyyaml" },

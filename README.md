@@ -45,14 +45,26 @@ clear_lines(4)
 
 | Function | Description |
 |----------|-------------|
-| `print_error(message)` | Red panel with ✗ prefix |
-| `print_warning(message)` | Yellow panel with ⚠ prefix |
-| `print_success(message)` | Green panel with ✓ prefix |
-| `print_info(message)` | Cyan panel with ℹ prefix |
+| `print_error(message)` | Error panel (theme colour, red by default) with ✗ prefix |
+| `print_warning(message)` | Warning panel (yellow by default) with ⚠ prefix |
+| `print_success(message)` | Success panel (green by default) with ✓ prefix |
+| `print_info(message)` | Info panel (cyan by default) with ℹ prefix |
 | `print_panel(message, color)` | Panel with bold colored text |
 | `print_custom_panel(formatted_message, panel_color)` | Panel with pre-formatted Rich markup |
 | `clear_lines(count)` | Move cursor up `count` lines and clear everything below |
 | `get_console()` | Returns the shared Rich `Console` instance |
+
+### Panel colours
+
+The four message panels take their colours from a `CliTheme` (defaults: red, yellow, green, cyan). An application that also has a TUI hands the CLI the TUI's theme, so both show the same colours:
+
+```python
+from termcore import ThemeLoader, cli_theme_from_textual, set_cli_theme
+
+theme = ThemeLoader("themes").get_theme("TERMCORE_xplore-blue")
+if theme is not None:
+    set_cli_theme(cli_theme_from_textual(theme))  # error, warning, success, primary
+```
 
 ## termcore.tui – Textual TUI Helpers
 
@@ -95,6 +107,20 @@ Theme name prefixes:
 - Custom themes: `CUSTOM_` (e.g. `CUSTOM_mytheme`)
 
 Both prefixes can be customized via the `ThemeLoader` constructor.
+
+### Single colours from the config
+
+A user who likes a theme but wants one colour different sets that colour instead of writing a theme. `set_color_overrides` takes `name -> colour` and layers it over every theme the loader registers, Textual's built-in ones included, so the change survives a theme switch:
+
+```python
+loader.set_color_overrides({
+    "primary": "#ff8800",            # a base colour of the theme
+    "footer-background": "#101010",  # any variable Textual generates
+})
+loader.register_themes_in_textual_app(app)
+```
+
+The names are a theme's base colours (`primary`, `secondary`, `accent`, `foreground`, `background`, `surface`, `panel`, `boost`, `warning`, `error`, `success`) plus every CSS variable Textual derives from them (`known_color_names()` lists them for the installed Textual). An unknown name or a value Textual cannot parse is logged and skipped; `color_override_problems` returns a message for each, so an application can show them (`unknown_color_names` lists only the names). `get_theme(name)` returns a theme with the overrides applied, without a running app.
 
 ### QuestionScreen
 

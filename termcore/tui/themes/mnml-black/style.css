@@ -3,7 +3,7 @@
 }
 
 .text-area--cursor, .input--cursor {
-    color: #006aad;
+    color: $input-cursor-foreground;
 }
 
 ToggleButton, CustomCheckbox {

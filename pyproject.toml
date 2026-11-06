@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "termcore"
-version = "0.3.0"
+version = "0.4.0"
 description = "Terminal utilities for CLI, TUI, IO and general use"
 readme = "README.md"
 license = { text = "MIT" }
@@ -143,6 +143,9 @@ max-args = 3  # keep the parameter count at 3 or below
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 asyncio_mode = "auto"  # TUI tests are async; no per-test marker needed
+# Each test gets its own event loop, the default pytest-asyncio announces;
+# unset, it warns, and the warning fails the suite.
+asyncio_default_fixture_loop_scope = "function"
 xfail_strict = true    # an xfail that passes is a stale expectation
 # A warning is a defect that has not surfaced yet, so the suite fails on it.
 # Third-party deprecations get an explicit entry here rather than turning the

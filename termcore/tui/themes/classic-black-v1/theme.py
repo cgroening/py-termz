@@ -17,6 +17,7 @@ TEXTUAL_THEME = Theme(
     variables={
         "block-hover-background": "#335D48",
         "footer-key-foreground": "#D2D05F",
+        "input-cursor-foreground": "#80e98c",
         "input-cursor-text-style": "reverse",
     }
 )

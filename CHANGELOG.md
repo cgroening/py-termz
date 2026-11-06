@@ -6,9 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-11-06
+
+### Added
+
+- `tui/theme_overrides.py`: `apply_color_overrides`, which layers single colours from an application's config over a theme. A base colour (`primary`, `surface`, `error`, ...) replaces the theme's field, any other name the CSS variable Textual generates under it (`footer-background`, `text-muted`, ...). An unknown name or an unparseable value is logged and skipped, so a typo does not stop the app; `color_override_problems` returns a message for each so the application can show it, and `known_color_names` and `unknown_color_names` list the valid and the unknown names
+- `ThemeLoader.set_color_overrides`, which applies those overrides to every theme the loader registers, Textual's built-in ones included, so they survive a theme switch. Without overrides the built-in themes stay as Textual ships them
+- `ThemeLoader.get_theme`, returning a registered or built-in theme by name with the overrides applied, without a running app
+- `cli/cli_theme.py`: `CliTheme`, the colours of the four message panels, with `set_cli_theme` and `cli_theme_from_textual`. A CLI that hands it the TUI's theme shows errors, warnings, successes and notes in that theme's colours; the defaults keep the previous red, yellow, green and cyan
+- `tests/test_theme_only_colours.py`, which fails on a colour value anywhere in the package outside the themes' `theme.py` files and `cli/cli_theme.py`: in Python strings, `DEFAULT_CSS` blocks and stylesheets alike. Textual's and Rich's own parsers decide what a colour is
+
 ### Changed
 
 - **Breaking.** `CustomBindings` is now `Keymap`, and the module `tui/custom_bindings.py` is now `tui/keymap.py`. The old name described the class by its relation to Textual's own `BINDINGS` rather than by what it does: it is the map from a scope and key to a binding
+- `print_error`, `print_warning`, `print_success` and `print_info` read their colour from the active `CliTheme` instead of a fixed one; the look is unchanged until an application sets a theme
+- The six bundled themes with a stylesheet (`classic-black-v1`, `classic-black-v2`, `classic-black-saturated`, `compact-gray`, `mnml-black`, `mnml-deepblack`) no longer hold a colour value in it. The cursor colour is the new theme variable `input-cursor-foreground`, so a config override reaches it too
+- `compact-gray` draws the text of an `Option` in the theme's `$error` instead of a fixed `red`, which is a slightly different red
 
 ## [0.3.0] – 2026-07-22
 
@@ -136,4 +149,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 *PyPI name reservation – no functional code.*
 
-[0.2.0]: https://github.com/cgroening/py-termcore/compare/v0.1.1...v0.2.0 [0.1.1]: https://github.com/cgroening/py-termcore/compare/v0.1.0...v0.1.1 [0.1.0]: https://github.com/cgroening/py-termcore/releases/tag/v0.1.0
+[0.4.0]: https://github.com/cgroening/py-termcore/releases/tag/v0.4.0
+[0.3.0]: https://github.com/cgroening/py-termcore/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/cgroening/py-termcore/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/cgroening/py-termcore/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/cgroening/py-termcore/releases/tag/v0.1.0

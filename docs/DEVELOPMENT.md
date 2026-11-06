@@ -16,6 +16,8 @@ termcore/
     output.py       styled console output through Rich: print_error, print_warning,
                     print_success, print_info, print_panel, print_custom_panel,
                     clear_lines, get_console
+    cli_theme.py    CliTheme, the colours of those panels: defaults, set_cli_theme,
+                    and cli_theme_from_textual to follow the TUI's theme
 
   io/
     database.py     SQLite wrapper: Database plus Condition, ColumnOrder and the
@@ -32,6 +34,8 @@ termcore/
   tui/
     theme_loader.py     ThemeLoader: discovers theme directories, registers their
                         themes under a prefix and swaps their stylesheets
+    theme_overrides.py  apply_color_overrides: single colours from an app's
+                        config layered over every theme
     keymap.py  Keymap: key bindings declared in YAML, composed
                         per tab and per screen
     question_screen.py  QuestionScreen, a modal yes/no dialog, and ButtonColor
@@ -149,13 +153,15 @@ Four tiers, all of them already in use:
 
 `tests/test_public_api.py` guards the shape of the package itself: every module has an `__all__`, no borrowed import reaches the package namespace, and `termcore.util.datetime` stays the module rather than the class.
 
+`tests/test_theme_only_colours.py` guards the colours: outside the themes' `theme.py` files and `termcore/cli/cli_theme.py`, no Python string, `DEFAULT_CSS` block or stylesheet may hold a colour value. Textual's and Rich's own parsers decide what a colour is.
+
 `tests/test_docs.py` guards this file and its neighbour: every path named in backticks exists and every relative link resolves.
 
 ## Adding a theme
 
 1. Create `termcore/tui/themes/<name>/theme.py` with a module-level `TEXTUAL_THEME = Theme(...)`. The directory name is free; the `name` inside is the identity.
 2. Add `style.css` or `style.tcss` beside it if the theme needs more than colours. Ten of the bundled themes have none, which is fine.
-3. Use theme variables in the stylesheet, never hex values; those belong in `theme.py` alone.
+3. Use theme variables in the stylesheet, never a colour value; those belong in `theme.py` alone. A colour the stylesheet needs beyond Textual's own variables becomes an entry in the theme's `variables` (as `input-cursor-foreground` does), and `tests/test_theme_only_colours.py` fails on a literal.
 4. Update the theme list in [`README.md`](../README.md), which names all sixteen.
 
 ## Adding a widget

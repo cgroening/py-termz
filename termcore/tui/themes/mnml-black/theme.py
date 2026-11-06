@@ -16,6 +16,7 @@ TEXTUAL_THEME = Theme(
     dark=True,
     variables={
         "footer-key-foreground": "#919191",
+        "input-cursor-foreground": "#006aad",
         "input-cursor-text-style": "reverse",
     }
 )

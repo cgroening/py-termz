@@ -3,7 +3,7 @@
 }
 
 .text-area--cursor, .input--cursor {
-    color: #80e98c;
+    color: $input-cursor-foreground;
 }
 
 ToggleButton, CustomCheckbox {
@@ -97,7 +97,7 @@ RadioButton {
 }
 
 Option {
-    color: red;
+    color: $error;
     height: 1;
     padding: 0;
     border: hidden;
